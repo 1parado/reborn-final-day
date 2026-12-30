@@ -14,10 +14,15 @@ window.GAME_DATA = (function () {
   document.addEventListener('error', function (e) {
     if (e.target && e.target.tagName === 'IMG') fallback(e.target);
   }, true);
+  const pending = new WeakMap();
   setInterval(function () {
-    const imgs = document.images;
-    for (let i = 0; i < imgs.length; i++) if (!imgs[i].complete) fallback(imgs[i]);
-  }, 6000);
+    const imgs = document.images, now = Date.now();
+    for (let i = 0; i < imgs.length; i++) {
+      if (imgs[i].complete) continue;
+      if (!pending.has(imgs[i])) { pending.set(imgs[i], now); continue; }
+      if (now - pending.get(imgs[i]) >= 6000) fallback(imgs[i]);
+    }
+  }, 2000);
 
   const SLOTS = [
     {
